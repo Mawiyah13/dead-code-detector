@@ -6,6 +6,10 @@ from analyzer.function_scanner import analyze_file
 
 
 def run_detector(project_path):
+    """
+    Core logic for dead code detection.
+    This function is reusable by both CLI and Flask.
+    """
     all_defined = set()
     all_called = set()
 
@@ -16,16 +20,13 @@ def run_detector(project_path):
         all_defined |= defined
         all_called |= called
 
-    dead_functions = all_defined - all_called
+    dead_functions = sorted(all_defined - all_called)
 
-    print("\n📄 DEAD CODE REPORT\n")
-
-    if dead_functions:
-        print("❌ Dead Functions:")
-        for func in dead_functions:
-            print("-", func)
-    else:
-        print("✅ No dead functions found.")
+    return {
+        "project_path": project_path,
+        "dead_functions": dead_functions,
+        "count": len(dead_functions)
+    }
 
 
 def main():
@@ -45,7 +46,16 @@ def main():
         print("❌ Error: Provided path does not exist.")
         return
 
-    run_detector(project_path)
+    result = run_detector(project_path)
+
+    print("\n📄 DEAD CODE REPORT\n")
+
+    if result["dead_functions"]:
+        print("❌ Dead Functions:")
+        for func in result["dead_functions"]:
+            print("-", func)
+    else:
+        print("✅ No dead functions found.")
 
 
 if __name__ == "__main__":
