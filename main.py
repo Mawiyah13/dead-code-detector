@@ -1,5 +1,6 @@
 import argparse
 import os
+import sys
 
 from analyzer.file_scanner import get_python_files
 from analyzer.function_scanner import analyze_file
@@ -36,7 +37,9 @@ def main():
 
     parser.add_argument(
         "path",
-        help="Path to the Python project to scan"
+        nargs="?",
+        default=".",
+        help="Path to the Python project to scan (default: current directory)"
     )
 
     args = parser.parse_args()
@@ -44,18 +47,22 @@ def main():
 
     if not os.path.exists(project_path):
         print("❌ Error: Provided path does not exist.")
-        return
+        sys.exit(1)
 
     result = run_detector(project_path)
 
-    print("\n📄 DEAD CODE REPORT\n")
+    print("\n📄 DEAD CODE REPORT")
+    print(f"📂 Scanned Path: {project_path}\n")
 
     if result["dead_functions"]:
         print("❌ Dead Functions:")
         for func in result["dead_functions"]:
             print("-", func)
+
+        sys.exit(1)   
     else:
         print("✅ No dead functions found.")
+        sys.exit(0)  
 
 
 if __name__ == "__main__":
